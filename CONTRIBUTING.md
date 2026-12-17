@@ -23,7 +23,7 @@ Before reporting a bug, please check the [issue tracker](https://github.com/Rasi
 
 If not, create a new issue using the **Bug Report** template. Include:
 
-- **Environment**: Docker image tag, stack versions (from `docker compose config`)
+- **Environment**: OS, Node.js and npm versions (`node --version`, `npm --version`)
 - **Steps to Reproduce**: Minimal, complete, and verifiable
 - **Expected vs Actual Behavior**: Clear description
 - **Evidence**: Logs, screenshots, redacted error output
@@ -45,15 +45,17 @@ Feature requests are welcome! Create an issue using the **Feature Request** temp
 All feature/fix branches must follow the pattern:
 
 ```
-phase-<n>/<topic>
+<type>/<issue>-<slug>
 ```
 
-Examples:
-- `phase-15/community-standards`
-- `phase-6/upgrade-php-8.3`
-- `phase-8/add-user-authentication`
+Allowed types: `feat fix chore docs test refactor perf ci build style security sync` (`sync/*` is used by the back-merge automation).
 
-Branches are cut from `test` (the integration branch).
+Examples:
+- `feat/42-add-user-authentication`
+- `fix/57-handle-empty-response`
+- `ci/61-pin-actions`
+
+Branches are cut from `test` (the integration branch). Changes flow `<type>/<issue>-<slug>` → `test` → `preview` → `main`.
 
 ### Commit Convention
 
@@ -78,10 +80,12 @@ Use `!` or `BREAKING CHANGE:` for breaking changes.
 **Before opening a PR, you must run locally and pass:**
 
 ```bash
-make verify
+npm install
+npm run lint
+npm test
 ```
 
-This runs: Docker build, lint, static analysis, and tests. **Never use `--no-verify`**.
+This installs dependencies, runs ESLint and runs the tests. **Never use `--no-verify`**.
 
 ### PR Checklist
 
@@ -106,8 +110,7 @@ feat(auth): add JWT token refresh endpoint
 
 ### Prerequisites
 
-- Docker 24+ and Docker Compose v2+
-- GNU Make 3.81+ (`winget install GnuWin32.Make` on Windows)
+- Node.js 20+ and npm
 - Git
 
 ### Workflow
@@ -120,23 +123,21 @@ cd api-security-scanner
 # 2. Create feature branch from 'test'
 git fetch origin
 git checkout test
-git checkout -b phase-<n>/<topic>
+git checkout -b <type>/<issue>-<slug>
 
-# 3. Start development environment
-make up
+# 3. Install dependencies
+npm install
 
-# 4. Write code inside the container
-make shell  # or use your IDE with Dev Containers
+# 4. Verify before commit
+npm run lint
+npm test
 
-# 5. Verify before commit
-make verify
-
-# 6. Commit (Conventional Commits)
+# 5. Commit (Conventional Commits)
 git add .
 git commit -m "feat(scope): description"
 
-# 7. Push and open PR to 'test'
-git push origin phase-<n>/<topic>
+# 6. Push and open PR to 'test'
+git push origin <type>/<issue>-<slug>
 # Open PR via GitHub UI or: gh pr create --base test
 ```
 
@@ -149,15 +150,13 @@ projects/worktrees/api-security-scanner/
 
 ## Code Style & Standards
 
-- **Language-specific**: Follow the toolchain for your stack (see `docs/DEVELOPMENT.md`)
-- **Linting**: `make lint` must pass
-- **Static Analysis**: `make analyze` must pass
-- **Tests**: `make test` must pass with coverage threshold
+- **Linting**: `npm run lint` (ESLint) must pass
+- **Tests**: `npm test` must pass
 - **No Dead Code**: Remove unused code after each upgrade
 
 ## Review Process
 
-1. **One PR per phase per repo** — each phase produces one PR
+1. **One issue, one branch and one PR per change**
 2. **Maintainers merge after CI is green** on both GitHub and GitLab
 3. **Required checks**: build, lint, test, security scan, dependency audit
 4. **Branch protection**: No direct pushes to `test`, `preview`, `main`
