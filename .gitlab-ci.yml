@@ -7,21 +7,20 @@
 install:
   image: node:20-alpine
   script:
-    - npm ci
+    - npm install
 
 test:
   image: node:20-alpine
   needs: ["install"]
   script:
-    - npm test 2>/dev/null || echo "no test script"
-  allow_failure: true
+    - npm test
 
 lint:
   image: node:20-alpine
   needs: ["install"]
   script:
-    - npx eslint . 2>/dev/null || echo "lint skipped"
-  allow_failure: true
+    - npm install
+    - npm run lint
 
 validate:
   image: alpine:3.20
